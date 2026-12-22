@@ -96,6 +96,10 @@ function cleanPhone(v){
   v=v.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-0x660).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-0x6f0).replace(/\D/g,'');
   return v.replace(/^(00)?9640?/,'0');
 }
+$('form').addEventListener('input',e=>{
+  const t=e.target, err=$('e-'+(t.name==='day'?'day':t.id));
+  if(err){err.textContent='';t.removeAttribute('aria-invalid')}
+});
 $('form').addEventListener('submit',e=>{
   e.preventDefault();
   const f=new FormData(e.target), iso=f.get('day');
