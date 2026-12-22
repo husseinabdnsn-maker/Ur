@@ -1,0 +1,57 @@
+rules_version = '2';
+// قواعد حماية حجوزات العيادة. تنلصق في Firebase Console > Firestore > Rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // السكرتيرة: مستند في staff رقمه هو إيميلها
+    function isStaff() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/staff/$(request.auth.token.email));
+    }
+    function validSlot(id) {
+      let day = timestamp.date(int(id[0:4]), int(id[5:7]), int(id[8:10]));
+      let mins = int(id[11:13]) * 60 + int(id[13:15]);
+      let now = request.time + duration.value(3, 'h'); // بغداد
+      return id.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{4}$')
+        && int(id[13:15]) < 60 && mins % 15 == 0
+        && day + duration.value(mins, 'm') > now
+        && day < now + duration.value(14, 'd')
+        && ((day.dayOfWeek() in [7, 1, 2, 3, 4] && mins >= 930 && mins < 1260)
+          || (day.dayOfWeek() == 5 && mins >= 540 && mins < 780))
+        && !exists(/databases/$(database)/documents/closedDays/$(id[0:10]));
+    }
+
+    // الأوقات المحجوزة: عامة، وما بيها أي معلومة عن المريضة
+    match /slots/{id} {
+      allow read: if true;
+      allow create: if validSlot(id)
+        && request.resource.data.keys().hasOnly(['date', 'booking'])
+        && request.resource.data.date == id[0:10]
+        && getAfter(/databases/$(database)/documents/bookings/$(request.resource.data.booking)).data.slot == id
+        && !exists(/databases/$(database)/documents/bookings/$(request.resource.data.booking));
+      allow delete: if isStaff();
+    }
+
+    // بيانات المريضات: السكرتيرة فقط تقراها
+    match /bookings/{id} {
+      allow read: if isStaff();
+      allow create: if request.resource.data.keys().hasOnly(['name', 'phone', 'kind', 'slot', 'status', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 3 && request.resource.data.name.size() <= 60
+        && request.resource.data.phone.matches('^07[0-9]{9}$')
+        && request.resource.data.kind in ['مراجعة أولى', 'متابعة حمل', 'سونار', 'مراجعة أخرى']
+        && request.resource.data.status == 'جديد'
+        && request.resource.data.createdAt == request.time
+        && !exists(/databases/$(database)/documents/slots/$(request.resource.data.slot))
+        && getAfter(/databases/$(database)/documents/slots/$(request.resource.data.slot)).data.booking == id;
+      allow update: if isStaff()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['جديد', 'مؤكد', 'حضرت', 'ما حضرت', 'ملغي'];
+    }
+
+    match /closedDays/{date} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+    // staff ينضاف من Firebase Console فقط
+  }
+}

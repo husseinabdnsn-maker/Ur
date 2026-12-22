@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#913768">
-<meta name="description" content="احجزي موعدچ بعيادة الدكتورة رسل خزعل الغراوي في الغراف عن طريق الواتساب">
+<meta name="description" content="احجزي موعدچ بعيادة الدكتورة رسل خزعل الغراوي في الغراف">
 <title>حجز موعد | عيادة د. رسل خزعل الغراوي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,6 +40,12 @@ legend,.lab{display:block;font-weight:700;margin-bottom:10px;padding:0}
 .info h2{font-size:18px;margin:0 0 8px}
 .info p{margin:0 0 4px}
 .info a{color:var(--mauve);font-weight:600;display:inline-block;padding:8px 0;margin-inline-end:20px}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.btn[disabled]{opacity:.6;cursor:default}
+.wa{color:var(--mauve);font-weight:600}
+#done{padding:32px 0 8px}#done h2{margin:0 0 10px;font-size:24px}#done:focus{outline:0}
+.sum{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}.sum p{margin:0}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -48,73 +54,98 @@ legend,.lab{display:block;font-weight:700;margin-bottom:10px;padding:0}
 <p>أخصائية النسائية والتوليد والعقم ورعاية الحوامل</p>
 </div></header>
 <main class="wrap">
-<form id="form" novalidate>
+<p id="state" role="status" style="padding-top:24px;margin:0">جاري تحميل المواعيد…</p>
+<form id="form" novalidate hidden>
 <fieldset><legend>اختاري اليوم</legend><div class="days" id="days"></div><p class="err" id="e-day" role="alert"></p></fieldset>
+<fieldset id="timebox" hidden><legend id="timelabel"></legend><div class="times" id="times"></div></fieldset>
+<p class="err" id="e-slot" role="alert" style="margin:-14px 0 20px"></p>
 <fieldset><legend>نوع الزيارة</legend><div class="kinds" id="kinds"></div></fieldset>
 <div class="f"><label class="lab" for="name">الاسم</label><input class="inp" id="name" autocomplete="name" maxlength="60" aria-describedby="e-name"><p class="err" id="e-name" role="alert"></p></div>
 <div class="f"><label class="lab" for="phone">رقم الموبايل</label><input class="inp" id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="07XXXXXXXXX" dir="ltr" style="text-align:right" aria-describedby="e-phone"><p class="err" id="e-phone" role="alert"></p></div>
-<button class="btn">إرسال الحجز بالواتساب</button>
-<p class="note">ينفتح الواتساب والرسالة جاهزة، دوسي إرسال. الموعد يتثبت بعد رد العيادة.</p>
+<button class="btn" id="send">تأكيد الحجز</button>
+<p class="err" id="e-send" role="alert"></p>
 </form>
+<section id="done" tabindex="-1" hidden>
+<h2>تم حجز موعدچ</h2>
+<div class="sum"><p id="d-when" style="font-weight:700"></p><p id="d-name"></p></div>
+<p>احفظي صورة للشاشة. إذا تغير الموعد أو تريدين تلغينه، <a class="wa" href="https://wa.me/9647877296331">راسلينا بالواتساب</a>.</p>
+</section>
 <section class="info">
 <h2>الدوام والعنوان</h2>
-<p>الأحد إلى الخميس: 3:30 عصراً</p>
-<p>الجمعة: صباحاً، والسبت عطلة</p>
+<p>الأحد إلى الخميس: 3:30 عصراً إلى 9:00 مساءً</p>
+<p>الجمعة: 9:00 صباحاً إلى 1:00 ظهراً، والسبت عطلة</p>
 <p>الغراف، شارع الأطباء، مجاور صيدلية ألفت صبار</p>
 <a href="https://maps.app.goo.gl/aaCtHhfQGHTnNUne8">الموقع على الخريطة</a><a href="tel:+9647877296331">اتصال: <bdi dir="ltr">07877296331</bdi></a>
 <p class="note">بالحالات الطارئة راجعي أقرب مستشفى مباشرة.</p>
 </section>
 </main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
 <script>
-// ===== إعدادات العيادة =====
-const WHATSAPP='9647877296331';
-const DAYS_AHEAD=14;
-const CLOSED_DATES=[];            // عطل إضافية، مثال: ['2027-01-06']
-const KINDS=['مراجعة أولى','متابعة حمل','سونار','مراجعة أخرى'];
-// 0=الأحد ... 6=السبت. until: ساعة إيقاف الحجز لنفس اليوم (بتوقيت بغداد)
-const EVENING={label:'3:30 عصراً',until:15.5}, MORNING={label:'صباحاً',until:8};
-const HOURS={0:EVENING,1:EVENING,2:EVENING,3:EVENING,4:EVENING,5:MORNING};
-// ===========================
-const NAMES=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const $=id=>document.getElementById(id);
-function openDays(){
-  const now=new Date(Date.now()+3*36e5); // بغداد UTC+3، تنقرا بدوال UTC
-  const hour=now.getUTCHours()+now.getUTCMinutes()/60, out=[];
-  for(let i=0;i<DAYS_AHEAD;i++){
-    const d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+i));
-    const h=HOURS[d.getUTCDay()], iso=d.toISOString().slice(0,10);
-    if(!h||CLOSED_DATES.includes(iso)||(i===0&&hour>=h.until))continue;
-    out.push({iso,name:NAMES[d.getUTCDay()],date:`${d.getUTCDate()}/${d.getUTCMonth()+1}`,time:h.label});
-  }
-  return out;
-}
+let taken=new Set(), closed=new Set(), got=0, day='', slot='';
+
 const option=(group,value,html,checked)=>`<label class="opt"><input type="radio" name="${group}" value="${value}"${checked?' checked':''}><span>${html}</span></label>`;
-$('days').innerHTML=openDays().map(d=>option('day',d.iso,`${d.name} <bdi dir="ltr">${d.date}</bdi><small>${d.time}</small>`)).join('');
+const free=d=>closed.has(d)?[]:slotsOf(d).filter(s=>!taken.has(s));
+function render(){
+  const days=nextDays().filter(d=>free(d).length);
+  if(!days.includes(day)){day='';slot=''}
+  if(slot&&!free(day).includes(slot)){slot='';$('e-slot').textContent='الوقت اللي اخترتيه انحجز قبل لحظات، اختاري وقت ثاني'}
+  const focused=document.activeElement?.name, val=document.activeElement?.value;
+  $('days').innerHTML=days.map(d=>option('day',d,`${dayName(d)} <bdi dir="ltr">${shortDate(d)}</bdi>`,d===day)).join('');
+  $('timebox').hidden=!day;
+  if(day){$('timelabel').textContent=`الأوقات المتاحة يوم ${dayName(day)}`;$('times').innerHTML=free(day).map(s=>option('slot',s,timeLabel(s),s===slot)).join('')}
+  if(focused==='day'||focused==='slot')document.querySelector(`[name=${focused}][value="${val}"]`)?.focus();
+  $('state').hidden=days.length>0;
+  if(!days.length)$('state').textContent='ماكو مواعيد فارغة حالياً. اتصلي بالعيادة على 07877296331.';
+}
 $('kinds').innerHTML=KINDS.map((k,i)=>option('kind',k,k,i===0)).join('');
 
-function cleanPhone(v){
-  v=v.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-0x660).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-0x6f0).replace(/\D/g,'');
-  return v.replace(/^(00)?9640?/,'0');
-}
 $('form').addEventListener('input',e=>{
-  const t=e.target, err=$('e-'+(t.name==='day'?'day':t.id));
-  if(err){err.textContent='';t.removeAttribute('aria-invalid')}
+  const t=e.target;$('e-send').textContent='';
+  if(t.name==='day'){day=t.value;slot='';$('e-day').textContent=$('e-slot').textContent='';render()}
+  else if(t.name==='slot'){slot=t.value;$('e-slot').textContent=''}
+  else{const err=$('e-'+t.id);if(err){err.textContent='';t.removeAttribute('aria-invalid')}}
 });
-$('form').addEventListener('submit',e=>{
-  e.preventDefault();
-  const f=new FormData(e.target), iso=f.get('day');
-  const day=openDays().find(d=>d.iso===iso); // إعادة فحص إذا الصفحة ظلت مفتوحة
+$('form').addEventListener('submit',async e=>{
+  e.preventDefault();render();
   const name=$('name').value.trim().replace(/\s+/g,' '), phone=cleanPhone($('phone').value);
   const nameOk=name.length>=3, phoneOk=/^07\d{9}$/.test(phone);
-  $('e-day').textContent=day?'':iso?'هذا اليوم انتهى حجزه، اختاري يوم ثاني':'اختاري يوم الموعد';
+  $('e-day').textContent=day?'':'اختاري يوم الموعد';
+  if(day&&!slot&&!$('e-slot').textContent)$('e-slot').textContent='اختاري الوقت';
   $('e-name').textContent=nameOk?'':'اكتبي الاسم';
   $('e-phone').textContent=phoneOk?'':'الرقم لازم 11 رقم ويبدأ بـ 07';
   $('name').setAttribute('aria-invalid',!nameOk);$('phone').setAttribute('aria-invalid',!phoneOk);
-  const bad=!day?document.querySelector('[name=day]'):!nameOk?$('name'):!phoneOk?$('phone'):null;
+  const bad=!day?document.querySelector('[name=day]'):!slot?document.querySelector('[name=slot]'):!nameOk?$('name'):!phoneOk?$('phone'):null;
   if(bad){bad.focus();return}
-  const msg=`السلام عليكم، أريد أحجز موعد عند الدكتورة رسل\nالاسم: ${name}\nالموبايل: ${phone}\nاليوم: ${day.name} ${day.date} (${day.time})\nنوع الزيارة: ${f.get('kind')}`;
-  location.href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
+  const btn=$('send'), chosen=slot, kind=new FormData(e.target).get('kind');
+  btn.disabled=true;btn.textContent='جاري الحجز…';
+  try{
+    const sRef=db.collection('slots').doc(chosen), bRef=db.collection('bookings').doc();
+    await db.runTransaction(async tx=>{ // الوقت والحجز ينكتبون سوية، أو ما ينكتب شي
+      if((await tx.get(sRef)).exists)throw {code:'taken'};
+      tx.set(sRef,{date:chosen.slice(0,10),booking:bRef.id});
+      tx.set(bRef,{name,phone,kind,slot:chosen,status:STATUS[0],createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    });
+    stop.forEach(f=>f());
+    $('form').hidden=$('state').hidden=true;$('done').hidden=false;
+    $('d-when').textContent=`${dayName(chosen)} ${shortDate(chosen)}، الساعة ${timeLabel(chosen)}`;$('d-name').textContent=name;
+    $('done').focus();scrollTo(0,0);
+  }catch(x){
+    if(x.code==='taken'){taken.add(chosen);render()}
+    else $('e-send').textContent='ما تم الحجز. تأكدي من الإنترنت وحاولي مرة ثانية، أو اتصلي بالعيادة.';
+  }finally{btn.disabled=false;btn.textContent='تأكيد الحجز'}
 });
+
+const stop=[];
+if(!db)$('state').textContent='الحجز الإلكتروني قيد التجهيز. للحجز اتصلي على 07877296331.';
+else{
+  const fail=()=>{$('form').hidden=true;$('state').hidden=false;$('state').textContent='ما كدرنا نحمّل المواعيد. حدّثي الصفحة أو اتصلي على 07877296331.'};
+  const ready=()=>{if(got===3){render();$('form').hidden=false}};
+  stop.push(db.collection('slots').where('date','>=',baghdad(0)).onSnapshot(q=>{taken=new Set(q.docs.map(d=>d.id));got|=1;ready()},fail));
+  stop.push(db.collection('closedDays').onSnapshot(q=>{closed=new Set(q.docs.map(d=>d.id));got|=2;ready()},fail));
+}
 </script>
 </body>
 </html>
