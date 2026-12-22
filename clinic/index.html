@@ -42,6 +42,7 @@ legend,.lab{display:block;font-weight:700;margin-bottom:10px;padding:0}
 .info a{color:var(--mauve);font-weight:600;display:inline-block;padding:8px 0;margin-inline-end:20px}
 .times{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .btn[disabled]{opacity:.6;cursor:default}
+.walink{display:flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:16px}
 .wa{color:var(--mauve);font-weight:600}
 #done{padding:32px 0 8px}#done h2{margin:0 0 10px;font-size:24px}#done:focus{outline:0}
 .sum{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}.sum p{margin:0}
@@ -68,6 +69,7 @@ legend,.lab{display:block;font-weight:700;margin-bottom:10px;padding:0}
 <section id="done" tabindex="-1" hidden>
 <h2>تم حجز موعدچ</h2>
 <div class="sum"><p id="d-when" style="font-weight:700"></p><p id="d-name"></p></div>
+<a class="btn walink" id="d-wa" target="_blank" rel="noopener">إرسال الحجز بالواتساب</a>
 <p>احفظي صورة للشاشة. إذا تغير الموعد أو تريدين تلغينه، <a class="wa" href="https://wa.me/9647877296331">راسلينا بالواتساب</a>.</p>
 </section>
 <section class="info">
@@ -131,6 +133,7 @@ $('form').addEventListener('submit',async e=>{
     stop.forEach(f=>f());
     $('form').hidden=$('state').hidden=true;$('done').hidden=false;
     $('d-when').textContent=`${dayName(chosen)} ${shortDate(chosen)}، الساعة ${timeLabel(chosen)}`;$('d-name').textContent=name;
+    $('d-wa').href='https://wa.me/9647877296331?text='+encodeURIComponent(`السلام عليكم، حجزت موعد عند الدكتورة رسل من الموقع\nالاسم: ${name}\nالموبايل: ${phone}\nالموعد: ${dayName(chosen)} ${shortDate(chosen)}، الساعة ${timeLabel(chosen)}\nنوع الزيارة: ${kind}`);
     $('done').focus();scrollTo(0,0);
   }catch(x){
     if(x.code==='taken'){taken.add(chosen);render()}
