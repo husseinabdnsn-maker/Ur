@@ -185,7 +185,7 @@ function startAdmin(){
 function startCustomer(phone){
  if(ME.phone===phone)return;ME.phone=phone;const u=ME.user.uid;
  unsub.push(db.doc('customers/'+phone).onSnapshot(s=>{ME.cust=s.exists?{...s.data(),id:s.id}:null;render()},e=>{ME.cust=null;err(e);render()}));
- ['tx','devices','orders','reds','tickets'].forEach(k=>live(db.collection(k).where('uid','==',u),k));
+ ['tx','devices','orders','reds','tickets'].forEach(k=>live(db.collection(k).where('phone','==',phone),k));
 }
 auth.onAuthStateChanged(u=>{
  stop();ME={user:u,admin:false,prof:undefined,cust:undefined,phone:null};ses={tab:'home',atab:'sale',rt:'g'};close();
@@ -218,9 +218,10 @@ function cProfile(){
 }
 function cPending(){
  const p=ME.prof||{};
- return `<div class="card"><div class="dot" style="margin-bottom:10px">${ic('link')}</div><h1 style="font-size:24px">رقمك مسجل عندنا بالورشة</h1>
- <p class="mut">الرقم ${esc(p.phone)} عنده نقاط من مشتريات سابقة. الورشة راح تربطه بحسابك وتطلع نقاطك هنا.</p>
- ${waBtn(`طلب ربط حساب بتطبيق ${S.settings.name}\nالاسم: ${p.name}\nالرقم: ${p.phone}`,'بلّغ الورشة على واتساب')}
+ return `<div class="card"><div class="dot" style="margin-bottom:10px">${ic('link')}</div><h1 style="font-size:24px">ما كملت تسجيلك</h1>
+ <p class="mut">الرقم ${esc(p.phone)} ما انربط بحسابك. دوس «حاول مرة ثانية»، وإذا بقت المشكلة تواصل ويانا.</p>
+ <button class="btn full" data-act="retry" style="margin-bottom:10px">حاول مرة ثانية</button>
+ ${waBtn(`مشكلة بالتسجيل بتطبيق ${S.settings.name}\nالاسم: ${p.name}\nالرقم: ${p.phone}`,'تواصل ويانا على واتساب')}
  <button class="btn sec full" style="margin-top:10px" data-act="logout">خروج</button></div>`;
 }
 function cHome(c){
@@ -474,16 +475,25 @@ function render(fresh){
 const go=()=>{render(true);scrollTo(0,0)};
 
 /* ---------- actions ---------- */
+async function doRegister(n,p){
+ const u=ME.user,usr={phone:p,name:n,pending:false,date:today(),email:u.email||''};
+ try{const b=db.batch();b.set(db.doc('users/'+u.uid),usr);
+  b.set(db.doc('customers/'+p),{uid:u.uid,phone:p,name:n,points:+S.settings.bonus,earned:+S.settings.bonus,joined:today(),agent:'none',email:u.email||''});
+  await b.commit();return toast(`أهلاً بيك! أضفنا ${S.settings.bonus} نقاط هدية`)}
+ catch(e){if(e.code!=='permission-denied')throw e}
+ try{const b=db.batch();b.update(db.doc('customers/'+p),{uid:u.uid,email:u.email||''});b.set(db.doc('users/'+u.uid),usr);
+  await b.commit();return toast('أهلاً بيك! لكينا رقمك مسجل بالورشة ونقاطك صارت بحسابك')}
+ catch(e){if(!['permission-denied','not-found'].includes(e.code))throw e}
+ await db.doc('users/'+u.uid).set({...usr,pending:true});
+}
 async function register(btn){
- const n=$('rn').value.trim(),p=normPhone($('rp').value),u=ME.user;
+ const n=$('rn').value.trim(),p=normPhone($('rp').value);
  if(!n)return toast('اكتب اسمك');if(!okPhone(p))return toast('اكتب رقم موبايل عراقي صحيح يبدي بـ 07');
- await busy(btn,async()=>{
-  try{const b=db.batch();b.set(db.doc('users/'+u.uid),{phone:p,name:n,pending:false,date:today(),email:u.email||''});
-   b.set(db.doc('customers/'+p),{uid:u.uid,phone:p,name:n,points:+S.settings.bonus,earned:+S.settings.bonus,joined:today(),agent:'none',email:u.email||''});
-   await b.commit();toast(`أهلاً بيك! أضفنا ${S.settings.bonus} نقاط هدية`)}
-  catch(e){if(e.code!=='permission-denied')throw e;
-   await db.doc('users/'+u.uid).set({phone:p,name:n,pending:true,date:today(),email:u.email||''})}
- });
+ await busy(btn,()=>doRegister(n,p));
+}
+async function retryReg(btn){
+ const pr=ME.prof;if(!pr)return;
+ await busy(btn,async()=>{await db.doc('users/'+ME.user.uid).delete();await doRegister(pr.name,pr.phone)});
 }
 async function doSale(btn){
  const k=saleCalc();if(!okPhone(k.ph))return toast('رقم الموبايل ناقص أو غلط');if(!k.amt)return toast('اكتب المبلغ');
@@ -609,6 +619,7 @@ document.addEventListener('click',e=>{
  if(d.ago){ses.atab=d.ago;go()}
  if(d.t&&!d.go){ses.rt=d.t;go()}
  if(d.act==='signin')signIn();
+ if(d.act==='retry')retryReg(b);
  if(d.act==='logout'){cart=[];saveCart();auth.signOut()}
  if(d.act==='close')close();
  if(d.red){const[k,id]=d.red.split(':'),g=(k==='d'?S.discounts:S.gifts).find(x=>x.id===id);if(!g)return;
