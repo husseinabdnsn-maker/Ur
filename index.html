@@ -183,15 +183,18 @@ let unsub=[],pubUnsub=[];
 const stop=()=>{unsub.forEach(f=>{try{f()}catch(e){}});unsub=[]};
 const byTs=(a,b)=>(b.ts||0)-(a.ts||0);
 const live=(q,key,sort=byTs)=>unsub.push(q.onSnapshot(s=>{S[key]=s.docs.map(d=>({...d.data(),id:d.id})).sort(sort);render()},err));
+// Firestore ما يقبل قائمة داخل قائمة، فقيم wr تنحفظ {p,n} وترجع [p,n]
+const packS=s=>({...s,wr:s.wr.map(([p,n])=>({p,n}))});
+const unpackS=s=>s&&s.wr?{...s,wr:s.wr.map(x=>Array.isArray(x)?x:[x.p,x.n])}:s||{};
 function startPublic(){
  pubUnsub.push(db.doc('config/main').onSnapshot(s=>{
-  if(s.exists){const d=s.data();S.settings={...DEF.settings,...(d.settings||{})};S.levels=d.levels||DEF.levels;S.gifts=d.gifts||[];S.discounts=d.discounts||[];S.cfgReady=true}
+  if(s.exists){const d=s.data();S.settings={...DEF.settings,...unpackS(d.settings)};S.levels=d.levels||DEF.levels;S.gifts=d.gifts||[];S.discounts=d.discounts||[];S.cfgReady=true}
   else{S.cfgReady=false;if(ME.admin)seed()}
   render()},err));
  pubUnsub.push(db.collection('products').onSnapshot(s=>{S.products=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.ts||0)-(b.ts||0));render()},err));
 }
 let seeding=false;
-async function seed(){if(seeding)return;seeding=true;try{const b=db.batch();b.set(db.doc('config/main'),DEF);SEEDP.forEach((p,i)=>b.set(db.collection('products').doc(),{...p,ts:Date.now()+i}));await b.commit();toast('جهزنا الإعدادات الأولى والمنتجات التجريبية')}catch(e){err(e)}}
+async function seed(){if(seeding)return;seeding=true;try{const b=db.batch();b.set(db.doc('config/main'),{...DEF,settings:packS(DEF.settings)});SEEDP.forEach((p,i)=>b.set(db.collection('products').doc(),{...p,ts:Date.now()+i}));await b.commit();toast('جهزنا الإعدادات الأولى والمنتجات التجريبية')}catch(e){err(e)}}
 function startAdmin(){
  live(db.collection('customers'),'customers',(a,b)=>(b.earned||0)-(a.earned||0));
  live(db.collection('orders').where('status','in',['new','prep','ready']),'orders');
@@ -610,7 +613,7 @@ document.addEventListener('submit',e=>{
   const s={...S.settings},g=i=>+normPhone($(i).value)||0;s.name=$('xn').value.trim()||s.name;s.phone=$('xp').value.trim();s.addr=$('xa').value.trim();s.rate=Math.max(1,g('xr')||s.rate);s.bonus=g('xb');s.del=g('xd');s.minP=g('xm');s.pv=g('xv');s.hideP=$('xh').checked;s.freeDelLv=+$('xfd').value;s.warLv=+$('xwl').value;s.prioLv=+$('xpl').value;s.warExtra=g('xwe');
   s.wr=[[g('w0p')||10000,g('w0n')||10],[g('w1p')||15000,g('w1n')||5],[0,g('w2n')||2]];
   const lv=S.levels.map((l,i)=>({n:$('l'+i+'n').value.trim()||l.n,min:g('l'+i+'m'),x:+$('l'+i+'x').value||1})).sort((a,b)=>a.min-b.min);
-  await db.doc('config/main').set({settings:s,levels:lv},{merge:true});toast('انحفظت الإعدادات')});
+  await db.doc('config/main').set({settings:packS(s),levels:lv},{merge:true});toast('انحفظت الإعدادات')});
  if(id==='fTk')busy(btn,async()=>{const c=me();await db.collection('tickets').add({uid:ME.user.uid,phone:c.phone,name:c.name,device:$('td').value,issue:$('ti').value.trim()||'بدون وصف',status:'new',date:today(),ts:Date.now()});close();toast('وصل طلبك، الورشة راح تتواصل وياك');ses.tab='dev';go()});
  if(id==='fAdd'){const k=e.target.dataset.k,n=$('an').value.trim(),v=+normPhone($('av').value);if(!n||!v)return toast('كمّل الحقول');
   const eid=e.target.dataset.id;
