@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#913768">
+<meta name="description" content="احجزي موعدچ بعيادة الدكتورة رسل خزعل الغراوي في الغراف عن طريق الواتساب">
+<title>حجز موعد | عيادة د. رسل خزعل الغراوي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--mauve:#913768;--deep:#4a1a35;--beige:#c29a74;--yellow:#fdd001;--bg:#fbf6f3;--line:#e6d6cc;--mut:#75596a;--bad:#b3261e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--deep);font:16px/1.7 Alexandria,Tahoma,sans-serif}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--beige);outline-offset:2px}
+header{background:var(--mauve);color:#fff;padding:32px 0 36px}
+.wrap{max-width:560px;margin:0 auto;padding:0 18px}
+h1{margin:0 0 6px;font-size:28px;line-height:1.4}
+header p{margin:0}
+form{padding:28px 0 8px}
+fieldset{border:0;margin:0 0 26px;padding:0}
+legend,.lab{display:block;font-weight:700;margin-bottom:10px;padding:0}
+.days{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{position:relative}
+.opt input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.opt span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;height:100%;padding:8px 4px;text-align:center;line-height:1.5;background:#fff;border:1.5px solid var(--line);border-radius:12px}
+.opt small{color:var(--mut);font-size:13px}
+.opt input:checked+span{background:var(--mauve);border-color:var(--mauve);color:#fff}
+.opt input:checked+span small{color:#fff}
+.opt input:focus-visible+span{outline:3px solid var(--beige);outline-offset:2px}
+.inp{width:100%;min-height:52px;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;font-size:16px}
+.f{margin-bottom:20px}
+.err{color:var(--bad);font-size:14px;margin:6px 0 0}.err:empty{display:none}
+.btn{width:100%;min-height:56px;border:0;border-radius:12px;background:var(--yellow);color:var(--deep);font-weight:700;font-size:18px;cursor:pointer}
+.note{color:var(--mut);font-size:14px;margin:12px 0 0}
+.info{border-top:1px solid var(--line);margin-top:28px;padding:24px 0 40px}
+.info h2{font-size:18px;margin:0 0 8px}
+.info p{margin:0 0 4px}
+.info a{color:var(--mauve);font-weight:600;display:inline-block;padding:8px 0;margin-inline-end:20px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>الدكتورة رسل خزعل الغراوي</h1>
+<p>أخصائية النسائية والتوليد والعقم ورعاية الحوامل</p>
+</div></header>
+<main class="wrap">
+<form id="form" novalidate>
+<fieldset><legend>اختاري اليوم</legend><div class="days" id="days"></div><p class="err" id="e-day" role="alert"></p></fieldset>
+<fieldset><legend>نوع الزيارة</legend><div class="kinds" id="kinds"></div></fieldset>
+<div class="f"><label class="lab" for="name">الاسم</label><input class="inp" id="name" autocomplete="name" maxlength="60" aria-describedby="e-name"><p class="err" id="e-name" role="alert"></p></div>
+<div class="f"><label class="lab" for="phone">رقم الموبايل</label><input class="inp" id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="07XXXXXXXXX" dir="ltr" style="text-align:right" aria-describedby="e-phone"><p class="err" id="e-phone" role="alert"></p></div>
+<button class="btn">إرسال الحجز بالواتساب</button>
+<p class="note">ينفتح الواتساب والرسالة جاهزة، دوسي إرسال. الموعد يتثبت بعد رد العيادة.</p>
+</form>
+<section class="info">
+<h2>الدوام والعنوان</h2>
+<p>الأحد إلى الخميس: 3:30 عصراً</p>
+<p>الجمعة: صباحاً، والسبت عطلة</p>
+<p>الغراف، شارع الأطباء، مجاور صيدلية ألفت صبار</p>
+<a href="https://maps.app.goo.gl/aaCtHhfQGHTnNUne8">الموقع على الخريطة</a><a href="tel:+9647877296331">اتصال: <bdi dir="ltr">07877296331</bdi></a>
+<p class="note">بالحالات الطارئة راجعي أقرب مستشفى مباشرة.</p>
+</section>
+</main>
+<script>
+// ===== إعدادات العيادة =====
+const WHATSAPP='9647877296331';
+const DAYS_AHEAD=14;
+const CLOSED_DATES=[];            // عطل إضافية، مثال: ['2027-01-06']
+const KINDS=['مراجعة أولى','متابعة حمل','سونار','مراجعة أخرى'];
+// 0=الأحد ... 6=السبت. until: ساعة إيقاف الحجز لنفس اليوم (بتوقيت بغداد)
+const EVENING={label:'3:30 عصراً',until:15.5}, MORNING={label:'صباحاً',until:8};
+const HOURS={0:EVENING,1:EVENING,2:EVENING,3:EVENING,4:EVENING,5:MORNING};
+// ===========================
+const NAMES=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const $=id=>document.getElementById(id);
+function openDays(){
+  const now=new Date(Date.now()+3*36e5); // بغداد UTC+3، تنقرا بدوال UTC
+  const hour=now.getUTCHours()+now.getUTCMinutes()/60, out=[];
+  for(let i=0;i<DAYS_AHEAD;i++){
+    const d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+i));
+    const h=HOURS[d.getUTCDay()], iso=d.toISOString().slice(0,10);
+    if(!h||CLOSED_DATES.includes(iso)||(i===0&&hour>=h.until))continue;
+    out.push({iso,name:NAMES[d.getUTCDay()],date:`${d.getUTCDate()}/${d.getUTCMonth()+1}`,time:h.label});
+  }
+  return out;
+}
+const option=(group,value,html,checked)=>`<label class="opt"><input type="radio" name="${group}" value="${value}"${checked?' checked':''}><span>${html}</span></label>`;
+$('days').innerHTML=openDays().map(d=>option('day',d.iso,`${d.name} <bdi dir="ltr">${d.date}</bdi><small>${d.time}</small>`)).join('');
+$('kinds').innerHTML=KINDS.map((k,i)=>option('kind',k,k,i===0)).join('');
+
+function cleanPhone(v){
+  v=v.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-0x660).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-0x6f0).replace(/\D/g,'');
+  return v.replace(/^(00)?9640?/,'0');
+}
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=new FormData(e.target), iso=f.get('day');
+  const day=openDays().find(d=>d.iso===iso); // إعادة فحص إذا الصفحة ظلت مفتوحة
+  const name=$('name').value.trim().replace(/\s+/g,' '), phone=cleanPhone($('phone').value);
+  const nameOk=name.length>=3, phoneOk=/^07\d{9}$/.test(phone);
+  $('e-day').textContent=day?'':iso?'هذا اليوم انتهى حجزه، اختاري يوم ثاني':'اختاري يوم الموعد';
+  $('e-name').textContent=nameOk?'':'اكتبي الاسم';
+  $('e-phone').textContent=phoneOk?'':'الرقم لازم 11 رقم ويبدأ بـ 07';
+  $('name').setAttribute('aria-invalid',!nameOk);$('phone').setAttribute('aria-invalid',!phoneOk);
+  const bad=!day?document.querySelector('[name=day]'):!nameOk?$('name'):!phoneOk?$('phone'):null;
+  if(bad){bad.focus();return}
+  const msg=`السلام عليكم، أريد أحجز موعد عند الدكتورة رسل\nالاسم: ${name}\nالموبايل: ${phone}\nاليوم: ${day.name} ${day.date} (${day.time})\nنوع الزيارة: ${f.get('kind')}`;
+  location.href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
+});
+</script>
+</body>
+</html>
