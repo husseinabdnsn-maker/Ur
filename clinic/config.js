@@ -1,6 +1,6 @@
 // ===== إعدادات العيادة (مشتركة بين صفحة الحجز وصفحة السكرتيرة) =====
 // إعدادات مشروع Firebase الخاص بالعيادة: Project settings > Your apps > Web app
-const FIREBASE={apiKey:'',authDomain:'',projectId:'',appId:''};
+const FIREBASE={apiKey:'AIzaSyBQUBEARrGWRyTd_KXwAlfH8SyMymmO4tM',authDomain:'russul-clinic.firebaseapp.com',projectId:'russul-clinic',appId:'1:569104629301:web:c27c9c2b6e79217c8e3b7c'};
 
 // أي تغيير هنا بالدوام أو أنواع الزيارة لازم يتغير بملف firestore.rules همين
 const SLOT_MINUTES=15, DAYS_AHEAD=14;
