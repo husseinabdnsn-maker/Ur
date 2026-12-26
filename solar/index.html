@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>مصمم تثبيت الألواح</title>
+<meta name="claude:search" content="Solar panel layout and mounting planner in Arabic. Enter the length and width of a roof or plot and it draws the panel plan, row spacing, a side section of the steel frame and a materials list. Tap a panel to remove it where a water tank stands. White page with a bold blue band and yellow figures; a solar roof calculator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1420);--ink:light-dark(#10192b,#eef3fb);--soft:light-dark(#55617a,#a9b6cc);--line:light-dark(#d5dbe6,#2c384d);--blue:light-dark(#1450c8,#123c94);--yel:#ffd21f;--slab:light-dark(#dcd8cf,#4a4d52);--wall:light-dark(#aaa396,#7c8087);--shade:light-dark(#c3bdb0,#383b40);--pan:light-dark(#12307a,#2a5fd6);--cell:light-dark(#5f86dc,#8fb2ff);--steel:light-dark(#66738a,#a9b6cc);--warn:light-dark(#a32a00,#ff9d7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Alexandria,Tahoma,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,52px);padding-inline:max(5vw,16px)}
+.in{max-width:1200px;margin:auto}
+.top{background:var(--blue);color:#fff}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.2;margin:0 0 20px}h2{font-size:clamp(24px,3.4vw,34px);line-height:1.25;margin:0 0 14px}
+form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+label{display:block;font-size:14px}
+input,select{display:block;width:100%;height:48px;margin-top:4px;padding:0 12px;border:0;border-radius:6px;background:#fff;color:#10192b;font:500 16px Alexandria,Tahoma,sans-serif;color-scheme:light}
+.big input{height:64px;font-size:28px;font-weight:700;background:var(--yel)}
+.big{font-size:16px;font-weight:500;grid-column:span 2}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+[hidden]{display:none!important}
+.nums{display:flex;flex-wrap:wrap;gap:10px 44px;margin:0 0 18px}
+.nums div{font-size:15px;color:var(--soft)}.nums b{display:block;font-size:clamp(30px,5vw,44px);line-height:1.2;color:var(--ink)}
+svg{display:block;width:100%;direction:ltr}svg text{font:500 13px Alexandria,Tahoma,sans-serif;fill:var(--ink)}
+[data-k]{cursor:pointer}
+button{height:46px;padding:0 20px;border:0;border-radius:6px;background:var(--blue);color:#fff;font:500 16px Alexandria,Tahoma,sans-serif;cursor:pointer}
+p{max-width:68ch;margin:10px 0}.hint{color:var(--soft);font-size:15px}.warn{color:var(--warn);font-weight:500}
+table{width:100%;border-collapse:collapse}td,th{text-align:start;padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--soft);font-weight:500}td:last-child{font-weight:700;white-space:nowrap}td small{display:block;color:var(--soft);font-size:14px}
+ol{padding-inline-start:24px;margin:0;max-width:70ch}li{margin-bottom:10px}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px}
+.note{background:var(--yel);color:#10192b}.note ul{margin:0;padding-inline-start:22px;max-width:75ch}
+@media(max-width:760px){form{grid-template-columns:repeat(2,minmax(0,1fr))}.big{grid-column:span 1}.two{grid-template-columns:minmax(0,1fr)}td,th{padding-inline:4px;font-size:15px}}
+</style></head><body>
+<header class="band top"><div class="in"><h1>مصمم تثبيت الألواح الشمسية</h1>
+<form id="f">
+<label class="big">الطول شرق ↔ غرب (متر)<input id="X" type="number" inputmode="decimal" step="0.1" min="1" max="60" value="10"></label>
+<label class="big">العمق شمال ↕ جنوب (متر)<input id="Y" type="number" inputmode="decimal" step="0.1" min="1" max="60" value="12"></label>
+<label>نوع التثبيت<select id="type"><option value="low">هيكل منخفض</option><option value="elev">هيكل مرتفع 2.2 م</option><option value="metal">سندويج بنل</option><option value="ground">على الأرض</option></select></label>
+<label id="Pl">ارتفاع الستارة (متر)<input id="P" type="number" inputmode="decimal" step="0.1" min="0" max="4" value="1"></label>
+<label>اللوح<select id="mod"><option value="640,2.382,1.134,33">640 واط</option><option value="585,2.278,1.134,28">585 واط</option><option value="550,2.279,1.134,28">550 واط</option><option value="710,2.384,1.303,38">710 واط</option><option value="c">قياس آخر</option></select></label>
+<label>عدد الألواح المطلوب<input id="want" type="number" inputmode="numeric" min="1" placeholder="أكبر عدد"></label>
+<label id="tl">زاوية الميل<select id="tilt"><option>10</option><option>15</option><option>20</option><option selected>25</option><option>30</option></select></label>
+<label>انحراف السطح عن الجنوب<select id="rot"><option value="0">مواجه للجنوب</option><option value="15">15°</option><option value="30">30°</option><option value="45">45°</option></select></label>
+<label>سرعة الرياح للتصميم (كم/س)<input id="V" type="number" inputmode="numeric" min="80" max="220" value="140"></label>
+<label class="c">قدرة اللوح (واط)<input id="cw" type="number" value="600"></label>
+<label class="c">طول اللوح (متر)<input id="cl" type="number" step="0.001" value="2.28"></label>
+<label class="c">عرض اللوح (متر)<input id="cb" type="number" step="0.001" value="1.134"></label>
+<label class="c">وزن اللوح (كغم)<input id="ck" type="number" value="30"></label>
+</form></div></header>
+<main>
+<section class="band"><div class="in"><div class="nums" id="nums" aria-live="polite"></div><p class="warn" id="msg"></p>
+<svg id="plan" role="group" aria-label="مخطط توزيع الألواح من الأعلى"></svg>
+<p class="hint">اضغط على أي لوح حتى تشيله إذا بمكانه تانكي ماء أو بيتونة، واضغط مرة ثانية حتى ترجعه.</p><button id="back" type="button" hidden>رجّع كل الألواح</button></div></section>
+<section class="band" style="padding-top:0"><div class="in"><h2>الهيكل من الجانب</h2><svg id="side" role="img" aria-label="مقطع جانبي للهيكل"></svg><p id="fix"></p><p class="warn" id="load"></p></div></section>
+<section class="band" style="padding-top:0"><div class="in two"><div><h2>المواد المطلوبة</h2><table><thead><tr><th>المادة</th><th>الكمية</th></tr></thead><tbody id="mat"></tbody></table><p><button id="copy" type="button">انسخ القائمة</button> <span id="ok" role="status"></span></p></div><div><h2>طريقة التثبيت</h2><ol id="steps"></ol></div></div></section>
+<section class="band note"><div class="in"><h2>قبل التنفيذ</h2><ul><li>هذا تصميم أولي. مقاطع الحديد والقواعد وتحمّل السقف يراجعها مهندس مدني، خصوصاً الهيكل المرتفع وسقوف العكادة.</li><li>قوة الرياح محسوبة بمعامل تقريبي، ومو بديل عن حساب إنشائي.</li><li>طابق قياس اللوح ووزنه ومناطق المرابط مع ورقة بيانات الشركة.</li><li>المسافات محسوبة لخط عرض الناصرية (31°) حتى ما يصير تظليل بين الساعة 9 و3 بأقصر يوم بالشتاء.</li><li>بناية أو بيتونة أعلى من السطح تحتاج فحص ظل بالموقع.</li></ul></div></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),R=Math.PI/180,f=(n,d=2)=>String(+n.toFixed(d));
+const ids=['X','Y','type','P','mod','want','tilt','rot','V','cw','cl','cb','ck'];
+let off={},sig='',S=null;
+try{const s=JSON.parse(localStorage.getItem('solar1')||'{}');for(const i of ids)if(s.v&&s.v[i]!=null)$(i).value=s.v[i];off=s.off||{};sig=s.sig||''}catch(e){}
+const G=.02;
+// أسوأ ظل بين 9 و3 يوم 21 كانون الأول: طول الظل لكل متر ارتفاع، للخلف وللجانب
+function sun(rot){const la=31.05*R,d=-23.45*R;let n=0,l=0;
+ for(let H=-45;H<=45;H+=3){const h=H*R,a=Math.asin(Math.sin(la)*Math.sin(d)+Math.cos(la)*Math.cos(d)*Math.cos(h)),az=Math.asin(Math.cos(d)*Math.sin(h)/Math.cos(a));
+  for(const s of [-1,1]){const q=az-s*rot*R;n=Math.max(n,Math.cos(q)/Math.tan(a));l=Math.max(l,Math.abs(Math.sin(q))/Math.tan(a))}}
+ return{n,l}}
+function calc(){
+ const v={};for(const i of ids)v[i]=$(i).value;
+ const T=v.type,X=+v.X,Y=+v.Y,roof=T==='low'||T==='elev',P=roof?Math.max(0,+v.P):0,rot=+v.rot;
+ const [W,L,B,K]=v.mod==='c'?[+v.cw,+v.cl,+v.cb,+v.ck]:v.mod.split(',').map(Number);
+ const t=T==='metal'?10:+v.tilt,k=sun(rot),hF={low:.3,elev:2.2,ground:.5,metal:0}[T],m=T==='low'||T==='ground'?.5:.3;
+ if(!(X>=1&&Y>=1&&X<=60&&Y<=60&&W>0&&L>.3&&B>.3&&K>0))return{err:'اكتب الأبعاد بالمتر، من 1 إلى 60.'};
+ const over=Math.max(0,P-hF),front=Math.max(m,over*k.n),sd=Math.max(m,over*k.l),ax=X-2*sd,ay=Y-front-m;
+ const c=[];
+ for(const [o,st] of [['P',1],['P',2],['L',1],['L',2]]){
+  if(T==='metal'&&st>1)continue;
+  const w=o==='P'?B:L,s1=o==='P'?L:B,sl=st*s1+(st-1)*G,D=T==='metal'?sl:sl*Math.cos(t*R),rise=T==='metal'?0:sl*Math.sin(t*R);
+  if(rise>1.6)continue;
+  const gap=T==='metal'?G:Math.max(.5,rise*k.n),cols=Math.max(0,Math.floor((ax+G)/(w+G)+1e-9)),rows=Math.max(0,Math.floor((ay+gap)/(D+gap)+1e-9));
+  c.push({o,st,w,s1,sl,D,rise,gap,cols,rows,cap:cols*rows*st})}
+ const max=Math.max(...c.map(e=>e.cap));
+ if(max<1)return{err:'المساحة ما تكفي للوح واحد بدون ظل. جرّب زاوية ميل أقل أو نوع تثبيت ثاني.'};
+ const want=Math.min(Math.floor(+v.want)||max,max);
+ const need=e=>Math.ceil(want/(e.cols*e.st));
+ const e=c.filter(e=>e.cap>=want).sort((a,b)=>need(a)-need(b)||(a.o==='P'?-1:1))[0];
+ const pan=[];
+ for(let r=0,n=0;r<e.rows;r++)for(let q=0;q<e.cols;q++)for(let s=0;s<e.st;s++)if(n++<want)pan.push({r,q,s,k:r+'-'+q+'-'+s});
+ return{v,T,X,Y,P,rot,W,L,B,K,t,k,hF,m,front,sd,ax,max,want,e,pan,short:+v.want>max}}
+function takeoff(s){
+ const {e,T}=s,on=s.pan.filter(p=>!off[p.k]),tabs=[];
+ for(let r=0;r<e.rows;r++){let n=0;for(let q=0;q<=e.cols;q++){const has=on.some(p=>p.r===r&&p.q===q);if(has)n++;else if(n){tabs.push({n,w:n*(e.w+G)-G});n=0}}}
+ let rail=0,beam=0,front=0,back=0,tie=0,base=0,brace=0,end=0,mid=0,frames=0,area=0;const hB=s.hF+e.rise;
+ for(const b of tabs){area+=b.w*e.D;let nf;
+  if(e.o==='P'){rail+=2*e.st*(b.w+.1);end+=4*e.st;mid+=2*e.st*(b.n-1);nf=Math.max(2,Math.ceil((b.w-.6)/1.8)+1)}
+  else{nf=2*b.n;end+=2*nf;mid+=nf*(e.st-1)}
+  if(T==='metal'){if(e.o==='P')base+=2*(Math.ceil(b.w/1.2)+1);else{rail+=nf*(e.sl+.1);base+=nf*Math.max(2,Math.ceil(e.sl/1.2)+1)}continue}
+  frames+=nf;beam+=nf*(e.sl+.1);
+  if(T==='elev'){const c=Math.ceil(b.w/3)+1;base+=2*c;front+=c*s.hF;back+=c*hB;tie+=2*b.w+c*e.D;brace+=4*Math.hypot(2,2)}
+  else{base+=2*nf;front+=nf*s.hF;back+=nf*hB;tie+=nf*e.D+b.w;brace+=2*Math.hypot(Math.min(b.w,2),hB)+(e.rise>.7?nf*.6*e.sl:0)}}
+ const N=on.length,V=(+s.v.V||140)/3.6,q=.613*.85*.85*V*V*.85*(T==='metal'?1.3:1+(s.t-10)*.03);
+ const up=N*s.L*s.B*q*Math.cos(s.t*R)/9.81,dead=N*(s.K+s.L*s.B*(T==='elev'?22:T==='metal'?2:8)),need=Math.max(0,(up-.6*dead)/.6);
+ return{N,rail,beam,front,back,tie,base,brace,end,mid,frames,area,hB,up,need,per:base?need/base:0,pull:base?Math.max(0,up-.6*dead)/base:0,press:area?(dead+need)/area:0}}
+const tx=(x,y,s,a='middle',x2='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${x2}>${s}</text>`;
+function plan(s){
+ const el=$('plan'),cw=el.clientWidth||700,pl=52,pt=34,pb=34,z=Math.min((cw-2*pl)/s.X,600/s.Y),x0=(cw-s.X*z)/2,H=s.Y*z+pt+pb,e=s.e;
+ el.setAttribute('viewBox',`0 0 ${cw} ${H}`);el.style.height=H+'px';
+ const sx=x=>x0+x*z,sy=y=>pt+(s.Y-y)*z;// y من الجنوب
+ const tw=e.cols*(e.w+G)-G,xs=(s.X-tw)/2,wl=s.P>0?5:1.5;
+ let h=`<rect x="${sx(0)}" y="${pt}" width="${s.X*z}" height="${s.Y*z}" fill="var(--slab)" stroke="var(--wall)" stroke-width="${wl}"/>`;
+ if(s.front>s.m)h+=`<path d="M${sx(0)} ${sy(0)}H${sx(s.X)}V${pt}H${sx(s.X-s.sd)}V${sy(s.front)}H${sx(s.sd)}V${pt}H${sx(0)}Z" fill="var(--shade)" opacity=".6"/>`;
+ const ph=e.D/e.st;
+ for(const p of s.pan){const y=s.front+p.r*(e.D+e.gap)+p.s*ph,x=xs+p.q*(e.w+G),w=e.w*z,hh=(ph-(e.st>1?G:0))*z,X=sx(x),Y=sy(y)-hh,o=off[p.k];
+  let g='';if(!o)for(let i=1;i<6;i++)g+=e.o==='P'?`M${X} ${Y+hh*i/6}h${w}`:`M${X+w*i/6} ${Y}v${hh}`;
+  g+=o?'':e.o==='P'?`M${X+w/2} ${Y}v${hh}`:`M${X} ${Y+hh/2}h${w}`;
+  h+=`<g data-k="${p.k}" tabindex="0" role="button" aria-pressed="${!o}" aria-label="لوح صف ${p.r+1} رقم ${p.q*e.st+p.s+1}"><rect x="${X}" y="${Y}" width="${w}" height="${hh}" fill="${o?'transparent':'var(--pan)'}" stroke="${o?'var(--ink)':'none'}" stroke-dasharray="4 4"/><path d="${g}" stroke="var(--cell)" stroke-width=".7" fill="none" pointer-events="none"/></g>`}
+ const used=Math.max(...s.pan.map(p=>p.r))+1;
+ if(s.T!=='metal')for(let r=1;r<used;r++){const y=s.front+r*(e.D+e.gap)-e.gap/2;if(e.gap*z>15)h+=tx(sx(s.X/2),sy(y)+5,'ممر '+f(e.gap)+' م')}
+ if(s.front*z>17)h+=tx(sx(s.X/2),sy(s.front/2)+5,'بعد '+f(s.front)+' م');
+ h+=tx(sx(s.X/2),pt-12,'شمال')+tx(sx(s.X/2),H-10,'جنوب · '+f(s.X)+' م')+`<text transform="translate(${x0-14} ${pt+s.Y*z/2}) rotate(-90)" text-anchor="middle">${f(s.Y)} م</text>`;
+ el.innerHTML=h}
+function side(s,q){
+ const el=$('side'),cw=el.clientWidth||700,e=s.e,used=Math.max(...s.pan.map(p=>p.r))+1,two=used>1&&s.T!=='metal';
+ if(s.T==='metal'){const H=200,x1=30,x2=cw-30,yl=165,yr=165-(x2-x1)*Math.tan(8*R),at=(p,d)=>[x1+(x2-x1)*p,yl+(yr-yl)*p-d];
+  el.setAttribute('viewBox',`0 0 ${cw} ${H}`);el.style.height=H+'px';let h=`<path d="M${x1} ${yl}L${x2} ${yr}" stroke="var(--wall)" stroke-width="12"/>`;
+  for(const [a,b] of [[.08,.48],[.5,.9]]){const A=at(a,24),B=at(b,24);h+=`<path d="M${A}L${B}" stroke="var(--pan)" stroke-width="7"/>`;for(const u of [a+.08,b-.08])h+=`<path d="M${at(u,6)}L${at(u,20)}" stroke="var(--steel)" stroke-width="8"/>`}
+  el.innerHTML=h+tx(cw/2,H-6,'لوح، سكة ألمنيوم، قاعدة ببرغي بالبرلن');return}
+ const lead=Math.max(1.1,Math.min(s.front,2.4)),len=lead+e.D+(two?e.gap+e.D:0)+.6,z=Math.min((cw-20)/len,110),top=Math.max(q.hB,s.P),H=top*z+96,g=H-52,x0=(cw-len*z)/2,sx=x=>x0+x*z,sy=y=>g-y*z;
+ el.setAttribute('viewBox',`0 0 ${cw} ${H}`);el.style.height=H+'px';
+ let h=`<rect x="${x0}" y="${g}" width="${len*z}" height="10" fill="var(--wall)"/>`;
+ if(s.P>0&&s.T!=='ground')h+=`<rect x="${x0}" y="${sy(s.P)}" width="${.15*z}" height="${s.P*z}" fill="var(--wall)"/>`+(s.T==='low'?tx(x0+.15*z+5,sy(s.P)-6,'ستارة '+f(s.P)+' م','start'):'');
+ const xs=two?[lead,lead+e.D+e.gap]:[lead];
+ if(two)h+=`<path d="M${sx(lead+e.D)} ${sy(q.hB)}L${sx(xs[1])} ${sy(s.hF)}" stroke="var(--yel)" stroke-width="3" stroke-dasharray="7 5"/>`;
+ xs.forEach((x,i)=>{const a=sx(x),b=sx(x+e.D),bl=s.T==='elev'?0:Math.min(.2,s.hF*.6);
+  h+=`<path d="M${a+3} ${sy(0)}V${sy(s.hF)}M${b-3} ${sy(0)}V${sy(q.hB)}${s.T==='elev'?'':`M${a} ${sy(bl)}H${b}`}M${a+(b-a)*.45} ${sy(s.hF+e.rise*.45)}L${b-3} ${sy(s.T==='elev'?s.hF*.7:bl)}" stroke="var(--steel)" stroke-width="5" fill="none"/><path d="M${a-4} ${sy(s.hF)-5}L${b+4} ${sy(q.hB)-5}" stroke="var(--pan)" stroke-width="8"/>`;
+  if(bl)for(const u of [a,b])h+=`<rect x="${u-.2*z}" y="${sy(bl)}" width="${.4*z}" height="${bl*z}" fill="var(--soft)"/>`;
+  if(!i){h+=tx((a+b)/2-10,sy(s.hF+e.rise/2)-20,s.t+'°')+tx((a+b)/2,g+28,(cw<520?'':'القاعدة ')+f(e.D)+' م')}});
+ const l=xs.length-1,b=sx(xs[l]+e.D);
+ h+=(s.T==='elev'?tx(sx(lead)+10,sy(s.hF/2),f(s.hF)+' م','start'):tx(sx(lead)-10,sy(s.hF)-14,f(s.hF)+' م','end'))+tx(b,sy(q.hB)-16,f(q.hB)+' م');
+ if(two)h+=tx((sx(lead+e.D)+sx(xs[1]))/2,g+28,(cw<520?'':'الممر ')+f(e.gap)+' م');
+ h+=tx(x0+4,H-4,'جنوب','start')+tx(x0+len*z-4,H-4,'شمال','end');el.innerHTML=h}
+let list=[];
+function draw(){
+ const s=S=calc();document.querySelectorAll('.c').forEach(e=>e.hidden=$('mod').value!=='c');
+ $('Pl').hidden=!/low|elev/.test($('type').value);$('tl').hidden=$('type').value==='metal';
+ const bad=!!s.err;for(const i of ['plan','side','copy'])$(i).style.display=bad?'none':'';
+ if(bad){$('msg').textContent=s.err;for(const i of ['nums','mat','steps','fix','load'])$(i).textContent='';$('back').hidden=true;list=[];return}
+ const ns=[s.T,s.X,s.Y,s.P,s.rot,s.L,s.B,s.t,s.want].join();if(ns!==sig){off={};sig=ns}
+ const q=takeoff(s),e=s.e,kw=q.N*s.W/1000,day=kw*4.6*(1-.07*(s.rot/45)**2)*(1-.0002*(s.t-28)**2);
+ $('msg').textContent=s.short?`أكبر عدد يركب بهذه المساحة ${s.max} لوح.`:'';
+ $('nums').innerHTML=[[q.N,'لوح'],[f(kw,1),'كيلوواط'],[f(day,0),'كيلوواط ساعة باليوم (معدل السنة تقريباً)'],[Math.max(...s.pan.map(p=>p.r))+1,'صفوف، '+(e.o==='P'?'اللوح واقف':'اللوح نايم')+(e.st>1?'، كل صف بلوحين فوق بعض':'')]].map(a=>`<div><b>${a[0]}</b>${a[1]}</div>`).join('');
+ plan(s);side(s,q);$('back').hidden=!Object.keys(off).length;
+ const cm=Math.ceil(q.per/(2400*.25)*20)*5;
+ $('fix').textContent=!q.N?'':{low:`كل رجل على قاعدة كونكريت بحدود ${f(Math.ceil(q.per/5)*5,0)} كغم، يعني 50×50×${cm} سم، إذا التثبيت بالوزن فقط بدون ثقب السطح.`,ground:`كل رجل بقاعدة كونكريت مصبوبة لا تقل عن ${f(Math.ceil(q.per/5)*5,0)} كغم، يعني 50×50×${cm} سم.`,elev:`كل عمود يتحمل سحب للأعلى بحدود ${f(Math.ceil(q.pull/5)*5,0)} كغم من الرياح، لذلك يثبت ببليت وبراغي فوق جسر أو جدار حامل، مو فوق وسط السقف.`,metal:`كل قاعدة تتحمل سحب بحدود ${f(Math.ceil(q.pull/5)*5,0)} كغم من الرياح. البرغي لازم يدخل بالبرلن الحديد، مو بالبنل فقط.`}[s.T];
+ $('load').textContent=s.T==='low'&&q.press>150?`وزن الهيكل والقواعد حوالي ${f(q.press,0)} كغم على المتر المربع تحت الألواح. هذا عالي: قلل الميل، أو ثبّت بالبراغي بدل الوزن، بعد موافقة المهندس.`:'';
+ const bar=m=>`${Math.ceil(m*1.1/6)} شيش`,sec=s.T==='elev'?['بوكس 100×100×3 ملم','بوكس 100×50×3 ملم','بوكس 80×40×2 ملم']:['بوكس مغلون 40×40×2 ملم','بوكس مغلون 40×40×2 ملم','بوكس مغلون 60×40×2 ملم'];
+ list=[['ألواح '+s.W+' واط',`${f(s.L,3)} × ${f(s.B,3)} م`,q.N]];
+ if(s.T!=='metal')list.push([s.T==='elev'?'أعمدة':'أرجل',`${sec[0]}، أمامي ${f(s.hF)} م وخلفي ${f(q.hB)} م، ${q.base/2} من كل نوع`,bar(q.front+q.back)],['حوامل مائلة',`${sec[2]}، ${q.frames} قطعة بطول ${f(e.sl+.1)} م`,bar(q.beam)],[s.T==='elev'?'جسور رابطة':'روابط أفقية',sec[1],bar(q.tie)],['شدادات مائلة','زاوية 40×40×3 ملم',bar(q.brace)]);
+ if(q.rail)list.push(['سكة ألمنيوم','الأطوال '+f(q.rail,1)+' م',bar(q.rail)]);
+ list.push(['مربط طرفي','حسب سمك إطار اللوح',q.end]);if(q.mid)list.push(['مربط وسطي','M8 ستانلس',q.mid]);
+ if(s.T==='metal')list.push(['قاعدة L مع مطاط EPDM','برغي ذاتي الثقب بالبرلن',q.base]);
+ else if(s.T==='elev')list.push(['بليت قاعدة 200×200×10 ملم','مع 4 براغي تثبيت M12 لكل بليت',q.base]);
+ else list.push(['قاعدة كونكريت',`50×50×${cm} سم مع بليت و2 برغي M12`,q.base]);
+ list.push(['سلك تأريض 6 ملم²','يربط كل الألواح والهيكل، والطول حسب الموقع','حسب الموقع']);
+ if(!q.N)list=[];
+ $('mat').innerHTML=list.map(a=>`<tr><td>${a[0]}<small>${a[1]}</small></td><td>${a[2]}</td></tr>`).join('');
+ const cl=e.o==='P'?'السكك تمشي شرق غرب، واربط اللوح من ضلعه الطويل على بعد ربع الطول تقريباً من كل طرف.':'كل لوح يستند على حاملين تحت ضلعه الطويل، على بعد ربع الطول تقريباً من كل طرف، ويتربط عليهم مباشرة.';
+ const mid=[cl,'اترك 2 سم بين الألواح للتمدد والهواء، وشد المرابط بمفتاح عزم حسب ورقة الشركة.','اربط كل الإطارات والهيكل بالتأريض، وركّب حماية DC ومانع صواعق قبل الإنفرتر. الربط الكهربائي على فني مختص.'];
+ $('steps').innerHTML=({
+ low:[`علّم أول صف على بعد ${f(s.front)} م من الستارة الجنوبية و${f(s.sd)} م من الجوانب.`,'افحص السقف وطبقة العزل. إذا السقف عكادة، حط الأرجل فوق الشيلمان أو الجدران.','نزّل القواعد على طبقة مطاط حتى ما تتأذى الشتايكر والعزل، ولا تسد مجرى المزاريب.',`ركّب الأرجل: الأمامي ${f(s.hF)} م والخلفي ${f(q.hB)} م، وتأكد من الميل ${s.t}°.`,'ركّب الروابط والشدادات قبل الألواح.'],
+ ground:[`سوّي الأرض وعلّم القواعد، وخلي الممر بين الصفوف ${f(e.gap)} م.`,'احفر وصب القواعد مع براغي مثبتة بالكونكريت، وانتظر 7 أيام على الأقل.',`ركّب الأرجل: الأمامي ${f(s.hF)} م والخلفي ${f(q.hB)} م، بميل ${s.t}°.`,'ركّب الروابط والشدادات قبل الألواح.'],
+ elev:['حدد مكان الجسور والجدران الحاملة، ووزع الأعمدة فوقها بمسافة لا تزيد عن 3 م.','ثبّت البليتات ببراغي كيميائية، وسد حولها بمادة عازلة للماء.',`الأعمدة الأمامية ${f(s.hF)} م والخلفية ${f(q.hB)} م، بميل ${s.t}°.`,'ركّب الجسور والشدادات بالاتجاهين قبل الألواح، وادهن أماكن اللحام بدهان مانع للصدأ.'],
+ metal:['حدد أماكن البرلنات من جوه السقف وعلّمها فوق.','ثبّت قواعد L على ظهر الموجة، مو بالمجرى، مع مطاط EPDM ومادة مانعة للماء.','الألواح تأخذ ميل السقف نفسه، واترك 10 سم تقريباً تحتها للتبريد.']}[s.T].concat(mid)).map(a=>`<li>${a}</li>`).join('');
+ try{const v={};for(const i of ids)v[i]=$(i).value;localStorage.setItem('solar1',JSON.stringify({v,off,sig}))}catch(x){}}
+$('f').addEventListener('input',draw);$('f').addEventListener('submit',e=>e.preventDefault());
+const tog=k=>{if(off[k])delete off[k];else off[k]=1;draw();document.querySelector(`[data-k="${k}"]`)?.focus({preventScroll:true})};
+$('plan').addEventListener('click',e=>{const g=e.target.closest('[data-k]');if(g)tog(g.dataset.k)});
+$('plan').addEventListener('keydown',e=>{const g=e.target.closest('[data-k]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tog(g.dataset.k)}});
+$('back').onclick=()=>{off={};draw()};
+$('copy').onclick=async()=>{const t=`مواد تثبيت ${list[0]?.[2]||0} لوح، مساحة ${f(S.X)}×${f(S.Y)} م\n`+list.map(a=>`- ${a[0]} (${a[1]}): ${a[2]}`).join('\n');try{await navigator.clipboard.writeText(t);$('ok').textContent='انتسخت'}catch(e){$('ok').textContent='ما انتسخت، حدد الجدول وانسخه يدوياً'}};
+draw();let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;draw()}});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>
